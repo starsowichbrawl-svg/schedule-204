@@ -1,5 +1,5 @@
-const C = 'sched-204-v9';
-const F = ['./', 'index.html', 'manifest.json', 'config.json', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'data/schedule.js', 'data/schedule.json'];
+const C = 'sched-204-v11';
+const F = ['./', 'index.html', 'manifest.json', 'config.json', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'bunny-bunny-kiss.gif', 'data/schedule.js', 'data/schedule.json'];
 
 const put = (req, res) => { if (res && res.ok) caches.open(C).then(c => c.put(req, res)).catch(() => {}) };
 

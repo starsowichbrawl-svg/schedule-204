@@ -67,6 +67,7 @@
 | `worker.js` | код Cloudflare Worker для онлайн-режима |
 | `manifest.json`, `sw.js` | PWA: установка на телефон и офлайн-кэш |
 | `update.cmd` | двойной клик на Windows — обновить расписание вручную |
+| `bunny-bunny-kiss.gif` | анимированный фон страницы под белым полупрозрачным слоем |
 | `.github/workflows/update.yml` | автообновление на GitHub каждые 15 минут |
 
 ## Как открыть

@@ -34,8 +34,14 @@
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0;min-block-size:100dvh;display:flex;flex-direction:column;
-  background:var(--bg);color:var(--text);
+  color:var(--text);
   font:400 15px/1.45 var(--font);
+  /* Фон: анимированная гифка кроликов под полупрозрачным белым слоем (едва видна) */
+  background-color:#fff;
+  background-image:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.8)),url('bunny-bunny-kiss.gif');
+  background-repeat:no-repeat,no-repeat;
+  background-size:cover,cover;
+  background-position:center,center;
 }
 h1,h2,h3,p{margin:0}
 img,svg{display:block;max-width:100%}
@@ -138,14 +144,17 @@ button{cursor:pointer}
 .day__list{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .day__empty{padding-block:10px 6px;font-size:.9rem;color:var(--text-muted)}
 .item{
-  display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:start;
+  display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:12px;align-items:start;
   padding-block:12px;border-top:1px solid var(--border);
 }
 .item:first-child{border-top:0}
-.item__time{display:grid;gap:1px;font-variant-numeric:tabular-nums;padding-top:1px}
-.item__pair{font-size:.72rem;color:var(--pink-strong)}
-.item__span{font-size:.85rem;font-weight:700;white-space:nowrap}
-.item__body{min-width:0}
+.item__time{
+  display:grid;gap:1px;font-variant-numeric:tabular-nums;padding-top:1px;
+  padding-inline-end:6px;border-inline-end:1px solid var(--border);
+}
+.item__pair{font-size:.72rem;color:var(--pink-strong);white-space:nowrap}
+.item__span{font-size:.8rem;font-weight:700;white-space:nowrap}
+.item__body{min-width:0;padding-inline-start:2px}
 .item__title{font-size:.95rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
 .item__meta{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px;font-size:.78rem}
 .item__meta span{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--surface-muted);color:var(--text-muted)}
@@ -194,6 +203,15 @@ button{cursor:pointer}
 .check input{width:20px;height:20px;accent-color:var(--accent)}
 .form-error{font-size:.85rem;color:var(--danger)}
 .dialog__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+
+/* Телефон: время в отдельной колонке, название и детали пары — правее */
+@media (max-width:420px){
+  .day__body{padding-inline:12px}
+  .item{grid-template-columns:76px minmax(0,1fr) 30px;gap:9px}
+  .item__span{font-size:.75rem}
+  .item__pair{font-size:.68rem}
+  .icon-btn{width:30px;height:30px}
+}
 
 /* Планшет / ПК */
 @media (min-width:640px){
