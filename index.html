@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Расписание занятий группы 204/1 (ФРЯ). Работает офлайн.">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Расписание 204/1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png?v=4">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
+<title>Расписание — 204/1</title>
+<style>
+:root{
+  --bg:#faf9fa;--surface:#fff;--surface-muted:#faf4f6;
+  --text:#3b3539;--text-muted:#7c7278;
+  --border:#ece4e8;--border-strong:#d8cbd1;
+  --pink:#e6a7be;--pink-soft:#fdeef3;--pink-strong:#a94e77;
+  --accent:var(--pink-strong);--accent-text:#fff;--accent-soft:var(--pink-soft);
+  --warning-soft:#fff6e9;--warning-text:#8a6a45;
+  --danger:#a94e77;
+  --radius-sm:10px;--radius:16px;--radius-lg:22px;
+  --shadow-sm:0 1px 2px rgba(90,60,72,.055);
+  --shadow:0 10px 28px rgba(90,60,72,.10);
+  --nav-h:64px;
+  --font:"Bahnschrift","Segoe UI Variable Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-block-size:100dvh;display:flex;flex-direction:column;
+  background:var(--bg);color:var(--text);
+  font:400 15px/1.45 var(--font);
+}
+h1,h2,h3,p{margin:0}
+img,svg{display:block;max-width:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;
+}
+.visually-hidden{
+  position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;
+}
+.skip-link{
+  position:absolute;inset-inline-start:12px;top:-60px;z-index:100;
+  padding:10px 16px;border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text);font-weight:700;box-shadow:var(--shadow);
+}
+.skip-link:focus{top:12px}
+.wrap{width:100%;max-width:1280px;margin-inline:auto;padding-inline:clamp(12px,3vw,28px)}
+.muted{color:var(--text-muted);font-weight:400}
+
+/* Шапка */
+.app-header{background:var(--surface);border-bottom:1px solid var(--border)}
+.app-header__inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:12px}
+.brand{display:grid;gap:1px;min-width:0}
+.brand__title{font-size:clamp(1.2rem,1.8vw,1.5rem);font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.brand__sub{font-size:.85rem;color:var(--text-muted)}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Кнопки */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;
+  background:var(--surface);color:var(--text);font-size:.9rem;font-weight:400;
+  white-space:nowrap;text-decoration:none;
+  transition:background .15s,border-color .15s,color .15s,transform .1s;
+}
+.btn:hover{background:var(--pink-soft);border-color:var(--pink);color:var(--pink-strong)}
+.btn:active{transform:translateY(1px)}
+.btn--primary{background:var(--pink-strong);border-color:var(--pink-strong);color:var(--accent-text)}
+.btn--primary:hover{background:var(--pink-strong);border-color:var(--pink-strong);color:var(--accent-text);filter:brightness(1.04)}
+.btn--ghost{background:transparent}
+.btn--icon{width:40px;padding:0;border-radius:50%;font-size:1.15rem;color:var(--pink-strong)}
+.btn--small{min-height:36px;padding:0 12px;font-size:.85rem}
+.btn[disabled]{opacity:.55;cursor:default;transform:none}
+
+/* Панель недели */
+.schedule-nav{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.schedule-nav__inner{display:flex;justify-content:center;padding-block:10px}
+.weeknav{display:flex;align-items:center;gap:6px;width:100%;max-width:680px;min-width:0}
+.weeknav__label{flex:1;display:grid;gap:0;text-align:center;min-width:0;line-height:1.25}
+.weeknav__range{font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weeknav__parity{
+  justify-self:center;margin-top:2px;padding:1px 10px;border-radius:999px;
+  background:var(--pink-soft);color:var(--pink-strong);font-size:.75rem;
+}
+.weeknav #today{
+  margin-inline-start:4px;background:var(--pink-soft);
+  border-color:var(--pink);color:var(--pink-strong);
+}
+
+/* Уведомления */
+.notices{display:grid;gap:8px;padding-block:10px}
+.notice{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 14px;border:1px solid var(--border);border-radius:12px;
+  background:var(--surface);box-shadow:var(--shadow-sm);font-size:.9rem;
+}
+.notice p{min-width:0}
+.notice__actions{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.notice--warning{background:var(--pink-soft);border-color:var(--pink);color:var(--pink-strong)}
+
+/* Расписание */
+.app-main{flex:1;padding-block:16px 40px;scroll-margin-top:calc(var(--nav-h) + 12px)}
+.days{display:grid;gap:16px}
+.day{
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-sm);scroll-margin-top:calc(var(--nav-h) + 12px);
+  transition:border-color .15s,box-shadow .15s;
+}
+.day:hover{border-color:var(--pink);box-shadow:var(--shadow)}
+.day.is-today{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink-soft),var(--shadow)}
+.day__head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:14px 16px;
+  background:linear-gradient(180deg,var(--surface-muted),var(--surface));
+  border-bottom:1px solid var(--border);
+}
+.btn-add{background:var(--surface);border-color:var(--pink);color:var(--pink-strong)}
+.day__title{font-size:1.05rem;font-weight:700;line-height:1.3}
+.day__title time{color:var(--text-muted);font-weight:400}
+.day__meta{margin-top:3px;font-size:.8rem;color:var(--text-muted)}
+.day__body{padding:4px 16px 14px}
+.day__list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.day__empty{padding-block:10px 6px;font-size:.9rem;color:var(--text-muted)}
+.item{
+  display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:start;
+  padding-block:12px;border-top:1px solid var(--border);
+}
+.item:first-child{border-top:0}
+.item__time{display:grid;gap:1px;font-variant-numeric:tabular-nums;padding-top:1px}
+.item__pair{font-size:.72rem;color:var(--pink-strong)}
+.item__span{font-size:.85rem;font-weight:700;white-space:nowrap}
+.item__body{min-width:0}
+.item__title{font-size:.95rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.item__meta{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px;font-size:.78rem}
+.item__meta span{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--surface-muted);color:var(--text-muted)}
+.item__teacher{margin-top:3px;font-size:.8rem;color:var(--text-muted)}
+.item--task .item__title{font-weight:400}
+.item--task .item__title::before{
+  content:"";display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--pink);margin-inline-end:7px;vertical-align:2px;
+}
+.icon-btn{
+  width:36px;height:36px;padding:0;display:grid;place-items:center;
+  border:0;border-radius:50%;background:transparent;color:var(--text-muted);
+}
+.icon-btn:hover{background:var(--pink-soft);color:var(--pink-strong)}
+.tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:.68rem;font-weight:700;vertical-align:1px;white-space:nowrap}
+.tag--changed{background:var(--warning-soft);color:var(--warning-text)}
+.tag--now{background:var(--pink-strong);color:var(--accent-text)}
+
+/* Подвал */
+.app-footer{
+  display:flex;justify-content:center;padding-block:18px 30px;
+  border-top:1px solid var(--border);font-size:.82rem;color:var(--text-muted);
+}
+.app-footer a{color:var(--pink-strong);font-weight:700;text-decoration:none}
+.app-footer a:hover{text-decoration:underline}
+
+/* Диалог */
+.dialog{
+  width:min(520px,calc(100vw - 24px));max-height:min(90dvh,720px);
+  padding:0;border:0;border-radius:var(--radius-lg);
+  background:var(--surface);color:var(--text);box-shadow:0 24px 60px rgba(90,60,72,.24);
+}
+.dialog::backdrop{background:rgba(80,60,70,.28);backdrop-filter:blur(2px)}
+.dialog__form{display:grid;gap:14px;padding:20px;overflow:auto}
+.dialog__title{font-size:1.15rem;line-height:1.3}
+.dialog__date{font-size:.9rem;color:var(--text-muted)}
+.field{display:grid;gap:6px}
+.field label{font-size:.85rem;font-weight:700}
+.field input{
+  width:100%;min-height:44px;padding:0 12px;
+  border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);
+}
+.field input:focus{border-color:var(--pink)}
+.field input[aria-invalid="true"]{border-color:var(--danger)}
+.check{display:flex;align-items:center;gap:9px;font-size:.9rem}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.form-error{font-size:.85rem;color:var(--danger)}
+.dialog__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+
+/* Планшет / ПК */
+@media (min-width:640px){
+  .days{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+}
+@media (min-width:900px){
+  .app-header{position:relative}
+  .weeknav{gap:8px}
+  .weeknav__label{min-width:196px}
+  .app-main{padding-block:24px 56px}
+  .days{gap:20px}
+  .days{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+}
+@media (min-width:1200px){
+  .days{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+@media print{
+  .app-header,.schedule-nav,.notices,.app-footer,.btn-add,.icon-btn,.skip-link{display:none!important}
+  body{background:#fff;color:#000}
+  .app-main{padding:0}
+  .days{display:block!important;max-width:none!important}
+  .day{border:1px solid #bbb;box-shadow:none;margin-block-end:12px;break-inside:avoid}
+  .day__head{background:#f3f3f3}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#schedule">Перейти к расписанию</a>
+
+<header class="app-header">
+  <div class="wrap app-header__inner">
+    <div class="brand">
+      <h1 class="brand__title">Расписание</h1>
+      <p class="brand__sub">204/1 · ФРЯ</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn--icon" id="refresh" aria-label="Обновить расписание" title="Обновить расписание">↻</button>
+      <button type="button" class="btn" id="install" hidden>Установить</button>
+    </div>
+  </div>
+</header>
+
+<div class="schedule-nav" id="schedule-nav">
+  <div class="wrap schedule-nav__inner">
+    <nav class="weeknav" aria-label="Переключение недель">
+      <button type="button" class="btn btn--icon" id="prev" aria-label="Предыдущая неделя" title="Предыдущая неделя">←</button>
+      <p class="weeknav__label">
+        <time class="weeknav__range" id="week-range"></time>
+        <span class="weeknav__parity" id="week-parity"></span>
+      </p>
+      <button type="button" class="btn btn--icon" id="next" aria-label="Следующая неделя" title="Следующая неделя">→</button>
+      <button type="button" class="btn btn--small" id="today">Сегодня</button>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap notices" id="notices"></div>
+
+<main class="wrap app-main" id="schedule">
+  <div class="days" id="days"></div>
+  <noscript><p>Для работы расписания нужен JavaScript.</p></noscript>
+</main>
+
+<footer class="wrap app-footer">
+  <p>204/1 · ФРЯ · Источник: <a href="http://timetable.bsufl.by" target="_blank" rel="noopener noreferrer">timetable.bsufl.by</a></p>
+</footer>
+
+<p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+
+<dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title">
+  <form class="dialog__form" id="task-form" novalidate>
+    <div>
+      <h2 class="dialog__title" id="task-dialog-title">Новое дело</h2>
+      <p class="dialog__date" id="task-dialog-date"></p>
+    </div>
+    <input type="hidden" id="task-date" name="date">
+    <div class="field">
+      <label for="task-title">Что нужно сделать</label>
+      <input id="task-title" name="title" type="text" required maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Например: сдать эссе">
+    </div>
+    <div class="field">
+      <label for="task-time">Время <span class="muted">(необязательно)</span></label>
+      <input id="task-time" name="time" type="time">
+    </div>
+    <label class="check"><input type="checkbox" id="task-weekly" name="weekly"> Повторять каждую неделю</label>
+    <p class="form-error" id="task-error" hidden>Введите, что нужно сделать.</p>
+    <div class="dialog__actions">
+      <button type="button" class="btn" data-close>Отмена</button>
+      <button type="submit" class="btn btn--primary">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="data/schedule.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+  const D = 864e5;
+  const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const at = s => new Date(s + 'T12:00:00');
+  const monday = d => { d = new Date(d); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
+  const load = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch (e) { return f; } };
+  const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const fmtRange = d => d.toLocaleDateString('ru', { day: 'numeric', month: 'short' });
+  const fmtLong = d => d.toLocaleDateString('ru', { day: 'numeric', month: 'long' });
+  const fmtLongYear = d => d.toLocaleDateString('ru', { day: 'numeric', month: 'long', year: 'numeric' });
+  const yearSuffix = d => d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear();
+
+  const plural = (n, one, few, many) => {
+    const a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b === 1) return one;
+    if (b >= 2 && b <= 4) return few;
+    return many;
+  };
+
+  const TYPE_KEY = { 'Лек': 'lecture', 'Сем': 'seminar', 'Практ': 'practice', 'уч. зан.': 'classwork', 'ЛКОП': 'lcop' };
+  const TYPE_NAME = { 'Лек': 'Лекция', 'Сем': 'Семинар', 'Практ': 'Практика', 'уч. зан.': 'Учебное занятие', 'ЛКОП': 'ЛКОП' };
+  const typeName = l => TYPE_NAME[l.disciplineType] || l.disciplineType || '';
+  const typeKey = l => TYPE_KEY[l.disciplineType] || 'other';
+
+  const BASE = (typeof SCHEDULE_BASELINE !== 'undefined' && SCHEDULE_BASELINE) || { lessons: [] };
+
+  let lessons = load('lessons', null);
+  let tasks = load('tasks', []);
+  let changes = load('changes', null);
+  let updated = load('updated', '');
+  let cfg = null;
+  let liveOK = false;
+  let lastDeleted = null;
+  let lastAddDate = null;
+  let installEvt = null;
+  let undoTimer = 0;
+
+  if (!Array.isArray(lessons) || !lessons.length || (BASE.updated && (!updated || BASE.updated > updated))) {
+    lessons = Array.isArray(BASE.lessons) ? BASE.lessons : [];
+    updated = BASE.updated || updated;
+  }
+  if (!Array.isArray(tasks)) tasks = [];
+
+  let shownWeek = monday(new Date());
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const scrollBehavior = () => reducedMotion.matches ? 'auto' : 'smooth';
+
+  /* ---------- данные ---------- */
+
+  const fp = l => [l.dayNumber, l.lessonNumber, l.timeIn, l.discipline, l.disciplineType, l.classroom, l.teacherF, l.dateIn, l.dateOut, l.isEven].join('|');
+  const ini = s => s ? s[0] + '.' : '';
+  const teacher = l => [l.teacherF, ini(l.teacherN) + ini(l.teacherO)].join(' ').trim();
+
+  // 1 — нечётная неделя, 2 — чётная, 0 — каждую неделю.
+  function parity(m) {
+    const anchors = lessons.filter(l => +l.isEven === 1 || +l.isEven === 2);
+    if (!anchors.length) return 1;
+    const target = monday(m).getTime();
+    let best = anchors[0], dist = Infinity;
+    for (const l of anchors) {
+      const d = Math.abs(monday(at(l.dateIn)).getTime() - target);
+      if (d < dist) { dist = d; best = l; }
+    }
+    const e = +best.isEven || 1;
+    const w = Math.round((target - monday(at(best.dateIn)).getTime()) / (7 * D));
+    return w % 2 === 0 ? e : 3 - e;
+  }
+
+  const lessonsOn = (d, p) => lessons.filter(l =>
+    l.dayNumber === (d.getDay() || 7) &&
+    l.dateIn <= iso(d) && iso(d) <= l.dateOut &&
+    (+l.isEven === 0 || +l.isEven === p)
+  ).sort((a, b) => a.timeIn.localeCompare(b.timeIn) || (+a.lessonNumber || 0) - (+b.lessonNumber || 0));
+
+  const tasksOn = d => tasks.filter(t =>
+    t.weekly ? at(t.date).getDay() === d.getDay() && t.date <= iso(d) : t.date === iso(d)
+  ).slice().sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+  /* ---------- разметка ---------- */
+
+  const lessonItem = (l, changed, now) => `
+    <li class="item item--lesson" data-type="${typeKey(l)}">
+      <div class="item__time">
+        <span class="item__pair">${+l.lessonNumber || ''} пара</span>
+        <span class="item__span">${esc(l.timeIn)}–${esc(l.timeOut)}</span>
+      </div>
+      <article class="item__body">
+        <h3 class="item__title">${esc(l.discipline)}${changed ? ' <span class="tag tag--changed">изменено</span>' : ''}${now ? ' <span class="tag tag--now">сейчас</span>' : ''}</h3>
+        <p class="item__meta">
+          ${l.classroom ? '<span>' + esc(l.classroom) + '</span>' : ''}
+          ${typeName(l) ? '<span>' + esc(typeName(l)) + '</span>' : ''}
+        </p>
+        ${teacher(l) ? '<p class="item__teacher">' + esc(teacher(l)) + '</p>' : ''}
+      </article>
+    </li>`;
+
+  const taskItem = t => `
+    <li class="item item--task" data-task-id="${esc(t.id)}">
+      <div class="item__time">
+        <span class="item__span">${t.time ? esc(t.time) : '—'}</span>
+        ${t.weekly ? '<span class="item__pair">каждую неделю</span>' : ''}
+      </div>
+      <article class="item__body">
+        <h3 class="item__title">${esc(t.title)}</h3>
+        <p class="item__meta"><span>дело</span></p>
+      </article>
+      <button type="button" class="icon-btn" data-del="${esc(t.id)}" aria-label="Удалить дело «${esc(t.title)}»" title="Удалить дело">✕</button>
+    </li>`;
+
+  const countText = (nLessons, nTasks) => {
+    const parts = [];
+    if (nLessons) parts.push(nLessons + ' ' + plural(nLessons, 'занятие', 'занятия', 'занятий'));
+    if (nTasks) parts.push(nTasks + ' ' + plural(nTasks, 'дело', 'дела', 'дел'));
+    return parts.join(' · ') || 'свободно';
+  };
+
+  function daySection(d, p, changedSet, now, tnow) {
+    const date = iso(d);
+    const isToday = date === now;
+    const ls = lessonsOn(d, p);
+    const ts = tasksOn(d);
+    const items = [
+      ...ls.map(l => ({ k: l.timeIn, h: lessonItem(l, changedSet.has(l.idSchedule), isToday && l.timeIn <= tnow && tnow < l.timeOut) })),
+      ...ts.map(t => ({ k: t.time || '99:99', h: taskItem(t) }))
+    ].sort((a, b) => a.k.localeCompare(b.k));
+
+    const heading = DAY_NAMES[d.getDay()] + ', ' + fmtLong(d) + yearSuffix(d);
+    return `
+      <section class="day${isToday ? ' is-today' : ''}" id="day-${date}" data-date="${date}" aria-labelledby="day-${date}-title">
+        <header class="day__head">
+          <div>
+            <h2 class="day__title" id="day-${date}-title">${DAY_NAMES[d.getDay()]}, <time datetime="${date}">${fmtLong(d)}${yearSuffix(d)}</time></h2>
+            <p class="day__meta">${countText(ls.length, ts.length)}</p>
+          </div>
+          <button type="button" class="btn btn--small btn-add" data-add="${date}" aria-label="Добавить дело: ${esc(heading)}">+ Дело</button>
+        </header>
+        <div class="day__body">
+          ${items.length
+            ? '<ol class="day__list">' + items.map(x => x.h).join('') + '</ol>'
+            : '<p class="day__empty">Пока ничего нет.</p>'}
+        </div>
+      </section>`;
+  }
+
+  function noticesHtml() {
+    let html = '';
+    const n = changes && Array.isArray(changes.ids) ? changes.ids.length + (changes.removed || 0) : 0;
+    if (n) {
+      html += `<div class="notice notice--warning">
+        <p>Расписание обновилось: изменено ${changes.ids.length}, убрано ${changes.removed || 0}.</p>
+        <button type="button" class="btn btn--small" data-dismiss-changes>Понятно</button>
+      </div>`;
+    }
+    if (lastDeleted) {
+      html += `<div class="notice">
+        <p>Дело «${esc(lastDeleted.task.title)}» удалено.</p>
+        <div class="notice__actions">
+          <button type="button" class="btn btn--small" data-undo>Вернуть</button>
+          <button type="button" class="btn btn--small btn--ghost" data-dismiss-undo>Скрыть</button>
+        </div>
+      </div>`;
+    }
+    return html;
+  }
+
+  /* ---------- отрисовка ---------- */
+
+  function render() {
+    const weekStart = shownWeek;
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 5);
+    const p = parity(weekStart);
+    const now = iso(new Date());
+    const tnow = new Date().toTimeString().slice(0, 5);
+    const changedSet = new Set(changes && Array.isArray(changes.ids) ? changes.ids : []);
+
+    const rangeEl = $('#week-range');
+    rangeEl.textContent = fmtRange(weekStart) + ' – ' + fmtRange(weekEnd) + yearSuffix(weekStart);
+    rangeEl.dateTime = iso(weekStart);
+    $('#week-parity').textContent = p === 2 ? 'чётная неделя' : 'нечётная неделя';
+
+    const days = [];
+    for (let i = 0; i < 6; i++) {
+      const d = new Date(weekStart);
+      d.setDate(d.getDate() + i);
+      days.push(daySection(d, p, changedSet, now, tnow));
+    }
+    $('#days').innerHTML = days.join('');
+    $('#notices').innerHTML = noticesHtml();
+  }
+
+  /* ---------- навигация ---------- */
+
+  function revealMain() {
+    const el = $('#schedule');
+    if (!el) return;
+    if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+  }
+
+  function shiftWeek(n) {
+    shownWeek = new Date(shownWeek);
+    shownWeek.setDate(shownWeek.getDate() + n * 7);
+    render();
+    revealMain();
+  }
+
+  /* ---------- задачи ---------- */
+
+  const dialog = $('#task-dialog');
+  const form = $('#task-form');
+  const titleInput = $('#task-title');
+  const timeInput = $('#task-time');
+  const weeklyInput = $('#task-weekly');
+  const dateInput = $('#task-date');
+  const errorEl = $('#task-error');
+
+  function announce(message) {
+    const live = $('#live');
+    live.textContent = '';
+    setTimeout(() => { live.textContent = message; }, 50);
+  }
+
+  function focusAddButton(date, delay = 80) {
+    setTimeout(() => {
+      const btn = $('[data-add="' + date + '"]');
+      if (btn) btn.focus();
+    }, delay);
+  }
+
+  function openTaskDialog(date) {
+    lastAddDate = date;
+    form.reset();
+    dateInput.value = date;
+    const d = at(date);
+    $('#task-dialog-date').textContent = DAY_NAMES[d.getDay()] + ', ' + fmtLongYear(d);
+    errorEl.hidden = true;
+    titleInput.removeAttribute('aria-invalid');
+    dialog.showModal();
+    titleInput.focus();
+  }
+
+  function deleteTask(id) {
+    const index = tasks.findIndex(t => String(t.id) === String(id));
+    if (index < 0) return;
+    const task = tasks[index];
+    tasks.splice(index, 1);
+    lastDeleted = { task, index };
+    save('tasks', tasks);
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => {
+      if (!lastDeleted) return;
+      const hadFocus = !!document.activeElement?.closest('#notices');
+      const date = lastDeleted.task.date;
+      lastDeleted = null;
+      render();
+      if (hadFocus) focusAddButton(date, 0);
+    }, 15000);
+    render();
+    announce('Дело «' + task.title + '» удалено. Можно вернуть.');
+    const addBtn = $('[data-add="' + task.date + '"]') || $('[data-add]');
+    if (addBtn) addBtn.focus();
+  }
+
+  function undoDelete() {
+    if (!lastDeleted) return;
+    const { task, index } = lastDeleted;
+    tasks.splice(Math.min(index, tasks.length), 0, task);
+    save('tasks', tasks);
+    lastDeleted = null;
+    clearTimeout(undoTimer);
+    render();
+    announce('Дело восстановлено.');
+    const addBtn = $('[data-add="' + task.date + '"]') || $('[data-add]');
+    if (addBtn) addBtn.focus();
+  }
+
+  /* ---------- загрузка расписания ---------- */
+
+  async function getCfg() {
+    if (cfg) return cfg;
+    try { cfg = await (await fetch('config.json', { cache: 'no-store' })).json(); }
+    catch (e) { cfg = {}; }
+    return cfg || {};
+  }
+
+  async function fetchLive() {
+    const c = await getCfg();
+    const url = String(c.liveUrl || '').trim();
+    if (!url) return null;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(url + sep + 'idGroup=' + encodeURIComponent(c.idGroup || 224003731), { cache: 'no-store', signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return Array.isArray(data) || Array.isArray(data.lessons) ? data : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function refresh() {
+    if (location.protocol === 'file:') { render(); return; }
+    const btn = $('#refresh');
+    btn.disabled = true;
+    try {
+      let data = await fetchLive();
+      liveOK = !!data;
+      if (!data) {
+        try {
+          const res = await fetch('data/schedule.json', { cache: 'no-store' });
+          if (res.ok) data = await res.json();
+        } catch (e) { /* офлайн — остаёмся на сохранённых данных */ }
+      }
+      if (data) {
+        const list = Array.isArray(data) ? data : (data.lessons || []);
+        if (list.length) {
+          if (lessons.length) {
+            const old = new Map(lessons.map(l => [l.idSchedule, fp(l)]));
+            const ids = new Set(list.map(l => l.idSchedule));
+            const changed = list.filter(l => old.get(l.idSchedule) !== fp(l)).map(l => l.idSchedule);
+            const removed = [...old.keys()].filter(id => !ids.has(id)).length;
+            if (changed.length || removed) {
+              changes = { ids: changed, removed };
+              save('changes', changes);
+            }
+          }
+          lessons = list;
+          updated = data.updated || (liveOK ? new Date().toISOString() : '');
+          save('lessons', lessons);
+          save('updated', updated);
+        }
+      }
+    } finally {
+      btn.disabled = false;
+      render();
+    }
+  }
+
+  /* ---------- события ---------- */
+
+  $('#prev').addEventListener('click', () => shiftWeek(-1));
+  $('#next').addEventListener('click', () => shiftWeek(1));
+  $('#today').addEventListener('click', () => {
+    shownWeek = monday(new Date());
+    render();
+    revealMain();
+  });
+
+  $('#days').addEventListener('click', e => {
+    const add = e.target.closest('[data-add]');
+    if (add) { openTaskDialog(add.dataset.add); return; }
+    const del = e.target.closest('[data-del]');
+    if (del) { deleteTask(del.dataset.del); return; }
+  });
+
+  $('#notices').addEventListener('click', e => {
+    if (e.target.closest('[data-undo]')) { undoDelete(); return; }
+    if (e.target.closest('[data-dismiss-undo]')) {
+      const date = lastDeleted?.task.date;
+      lastDeleted = null;
+      clearTimeout(undoTimer);
+      render();
+      if (date) focusAddButton(date, 0);
+      return;
+    }
+    if (e.target.closest('[data-dismiss-changes]')) {
+      changes = null;
+      save('changes', null);
+      render();
+      $('#refresh').focus();
+    }
+  });
+
+  $('#refresh').addEventListener('click', refresh);
+  $('#install').addEventListener('click', async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    await installEvt.userChoice;
+    installEvt = null;
+    $('#install').hidden = true;
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+    if (!title) {
+      errorEl.hidden = false;
+      titleInput.setAttribute('aria-invalid', 'true');
+      titleInput.focus();
+      return;
+    }
+    const date = dateInput.value;
+    tasks.push({ id: Date.now(), title, date, time: timeInput.value, weekly: weeklyInput.checked });
+    save('tasks', tasks);
+    dialog.close();
+    render();
+    focusAddButton(date);
+    announce('Дело добавлено на ' + fmtLong(at(date)) + '.');
+  });
+
+  titleInput.addEventListener('input', () => {
+    errorEl.hidden = true;
+    titleInput.removeAttribute('aria-invalid');
+  });
+
+  $$('[data-close]', dialog).forEach(btn => btn.addEventListener('click', () => dialog.close()));
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => {
+    if (!lastAddDate) return;
+    focusAddButton(lastAddDate, 60);
+  });
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  addEventListener('online', () => { render(); refresh(); });
+  addEventListener('offline', render);
+
+  /* высота липкой панели для отступов при прокрутке */
+  const navEl = $('#schedule-nav');
+  const syncNavHeight = () => document.documentElement.style.setProperty('--nav-h', navEl.offsetHeight + 'px');
+  if ('ResizeObserver' in window) new ResizeObserver(syncNavHeight).observe(navEl);
+  addEventListener('resize', syncNavHeight);
+  syncNavHeight();
+
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    installEvt = e;
+    $('#install').hidden = false;
+  });
+  addEventListener('appinstalled', () => { $('#install').hidden = true; });
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js')
+      .then(r => setInterval(() => r.update().catch(() => {}), 60 * 60 * 1000))
+      .catch(() => {});
+  }
+
+  if (location.protocol !== 'file:') {
+    setInterval(() => { if (!document.hidden && navigator.onLine) refresh(); }, 15 * 60 * 1000);
+  }
+
+  render();
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "apiUrl": "http://www.timetable.bsufl.by/api/api/groupschedule",
+  "idGroup": 224003731,
+  "requestOrigin": "http://timetable.bsufl.by",
+  "startDate": "2025-08-01",
+  "endDate": "auto",
+  "liveUrl": "",
+  "headers": {}
+}
